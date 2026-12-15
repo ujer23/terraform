@@ -1,0 +1,80 @@
+provider "aws" {
+    region = "us-east-1" 
+}
+
+data "aws_vpc" "default" {
+    default = true
+}
+
+resource "aws_security_group" "allow_all" {
+    name = "sg001"
+    description = "i allowed everything"
+    vpc_id = data.aws_vpc.default.id
+
+    ingress {
+        from_port = 0
+        to_port = 0
+        protocol = "-1"
+        cidr_blocks = ["0.0.0.0/0"]
+    }
+    egress {
+        from_port = 0
+        to_port = 0
+        protocol = "-1"
+        cidr_blocks = ["0.0.0.0/0"]
+    }
+
+}
+
+resource "aws_instance" "myyy" {
+    ami = var.ami_name
+    instance_type = "t3.micro"
+    key_name = "awskey"
+    vpc_security_group_ids = [aws_security_group.allow_all.id]
+    root_block_device {
+        volume_size = var.block_size
+        volume_type = "gp3"
+    }
+    tags = {
+        Name = var.tag_name
+    }    
+
+
+}
+
+
+output "instance2_public_ip" {
+    value = aws_instance.myyy.public_ip
+}
+
+## variables##
+
+variable "ec2_size" {
+    description = "Size of the EC2 instance"
+    type        = string
+    default = "t3.small"
+
+}
+variable "ami_name" {
+    description = "Name of the AMI to use for the EC2 instance"
+    type        = string
+    default = "ami-0bea84de378110048"
+}
+
+variable "block_size"{
+    description = "Size of the block device"
+    type        = number
+    default = 8
+}
+
+variable "tag_name"{
+    description = "Name of the tag to use for the EC2 instance"
+    type        = string
+    default = "varname"
+}
+
+###commands##
+terraform validate                                                                                                                                                                
+terraform plan                                                                                                                                                                    
+terraform apply --auto-approve
+terraform state list  

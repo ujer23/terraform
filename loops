@@ -1,0 +1,47 @@
+provider "aws" {
+  region = "us-east-1"
+}
+#count loop with list of maps
+resource "aws_instance" "myinstance" {
+  ami           = "ami-00f520ee0512d18fc"
+  instance_type = "t3.micro"
+  count         = 3
+  tags = {
+    Name = "myinstance-${count.index}"
+  }
+
+}
+
+#for_Each toset loop with list of strings
+  
+resource "aws_instance" "myinstance2" {
+  ami           = "ami-00f520ee0512d18fc"
+  instance_type = "t3.micro"
+  for_each = toset(["one", "two", "three"])
+  tags = {
+    Name = each.key
+  }
+}
+
+#for_each with map of strings
+resource "aws_instance" "my_instance" {
+  for_each = {
+    dev = "t3.small"
+    prod = "t3.micro"
+  }
+  ami           = "ami-00f520ee0512d18fc"
+  instance_type = each.value
+
+
+  tags = {
+    Name = each.key
+  }
+}
+#for loop with list of maps
+variable "name" {
+    default = ["rahul", "user", "computer"]
+}
+
+output "user" {
+value = [for name in var.name : upper(name)]
+}
